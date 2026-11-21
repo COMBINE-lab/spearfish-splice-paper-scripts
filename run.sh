@@ -1,13 +1,14 @@
 #!/bin/bash
 # run.sh <tool> <species> <set> <ann>: map one read set with one tool and score it.
 #   tool: sf (this work, exon blocks) | sfb (this work, base-level affine CIGAR) | mm2 | bf | ultra
-#   set:  ont95 ont90 hifi (simulated; truth known) | drna cdna_uhrr cdna_lb pacbio (real)
+#   set:  ont95 ont90 hifi ns_cdna ns_drna (simulated; truth known) | drna* cdna_* pacbio* (real)
+#         (names with drna are direct RNA: sense-strand reads; hifi and pacbio* use the accurate-read presets)
 #   ann:  none | full (annotation given) | held (annotation with a fifth of the transcripts withheld)
 # Output: $W/out/<sp>.<set>.<tool>.<ann>.{paf,sam}, .time (GNU time -v), .eval.tsv
 set -u; source "$(dirname "$0")/config.sh"; tool=$1; sp=$2; set=$3; ann=$4
 R=$W/ref/$sp; I=$W/idx/$sp; o=$W/out/$sp.$set.$tool.$ann
 rd=$W/reads/$sp.$set.fa; [ -s $rd ] || rd=$W/reads/$sp.$set.fq
-case $set in hifi|pacbio) tech=hq;; drna) tech=drna;; *) tech=ont;; esac
+case $set in hifi*|pacbio*) tech=hq;; *drna*) tech=drna;; *) tech=ont;; esac
 case $ann in none) bed="";; full) bed=$R/annotation.bed;; held) bed=$R/held80.bed;; esac
 tm="/usr/bin/time -v -o $o.time"
 if [ -n "${EVAL_ONLY:-}" ]; then out=$o.paf; [ $tool = ultra ] && out=$o.sam; else

@@ -1,13 +1,20 @@
 #!/bin/bash
-# refs.sh <human|mouse>: reference files in one layout, and every tool's index.
+# refs.sh <human|mouse|sgnex>: reference files in one layout, and every tool's index.
 #   human: GRCh38 + GENCODE v50 (files already on this machine are linked);
-#   mouse: GRCm39 primary assembly + GENCODE vM39 (downloaded by fetch_mouse.sh).
+#   mouse: GRCm39 primary assembly + GENCODE vM39 (downloaded by fetch_mouse.sh);
+#   sgnex: GRCh38 with spike-in sequences (SIRV-Set 4, ERCC, sequins), for the spike-in quantification.
 set -u; source "$(dirname "$0")/config.sh"; sp=$1; R=$W/ref/$sp; mkdir -p $R $W/idx/$sp
+G=/scratch1/rob/genome-mapping
 if [ $sp = human ]; then
-  G=/scratch1/rob/genome-mapping
   ln -sf $G/ref/GRCh38.fa $R/genome.fa; ln -sf $G/ref/GRCh38.fa.fai $R/genome.fa.fai
   ln -sf $G/quant/gencode.v50.annotation.gtf $R/annotation.gtf
   ln -sf /scratch1/rob/recomb-2027-lcpmap/data/baseline/gencode_v50_transcripts.fa $R/transcripts.fa
+elif [ $sp = sgnex ]; then
+  # GRCh38 with the SIRV-Set 4, ERCC and sequin sequences, and their annotation (SG-NEx reference files)
+  X=/scratch1/rob/recomb-2027-lcpmap/data/sgnex
+  ln -sf $G/ref/sgnex.fa $R/genome.fa; ln -sf $G/ref/sgnex.fa.fai $R/genome.fa.fai
+  ln -sf $X/hg38_sequins_SIRV_ERCCs_longSIRVs_v5_reformatted.gtf $R/annotation.gtf
+  ln -sf $X/spikein_truth.tsv $R/spikein_truth.tsv
 else
   [ -s $R/genome.fa ] || zcat $R/GRCm39.primary_assembly.genome.fa.gz | sed 's/ .*//' > $R/genome.fa
   [ -s $R/annotation.gtf ] || zcat $R/gencode.vM39.primary_assembly.annotation.gtf.gz > $R/annotation.gtf
@@ -23,10 +30,8 @@ tm() { /usr/bin/time -v -o $L/idx.$sp.$1.time "${@:2}"; }
 [ -s $I/sf.gidx ]      || tm sf  $GMAP index $R/genome.fa $I/sf.gidx > $L/idx.$sp.sf.log 2>&1
 [ -s $I/mm2.splice.mmi ] || tm mm2 $MM2 -x splice -t $T -d $I/mm2.splice.mmi $R/genome.fa > $L/idx.$sp.mm2.log 2>&1
 [ -s $I/mm2.hq.mmi ]   || tm mm2hq $MM2 -x splice:hq -t $T -d $I/mm2.hq.mmi $R/genome.fa > $L/idx.$sp.mm2hq.log 2>&1
-if [ $sp = human ]; then  # direct RNA sets are human only
 [ -s $I/mm2.k14.mmi ]  || tm mm2k14 $MM2 -x splice -uf -k14 -t $T -d $I/mm2.k14.mmi $R/genome.fa > $L/idx.$sp.mm2k14.log 2>&1
 [ -s $I/bf.rna.idx ]   || tm bfrna $BF -x rna -t $T -d $I/bf.rna.idx $R/genome.fa > $L/idx.$sp.bfrna.log 2>&1
-fi
 [ -s $I/bf.cdna.idx ]  || tm bf  $BF -x cdna -t $T -d $I/bf.cdna.idx $R/genome.fa > $L/idx.$sp.bf.log 2>&1
 for a in annotation held80; do
   [ -e $I/ultra.$a/.done ] || { mkdir -p $I/ultra.$a; PATH=$ULTRA_ENV/bin:$PATH tm ultra.$a uLTRA index $R/genome.fa $R/$a.gtf $I/ultra.$a/ > $L/idx.$sp.ultra.$a.log 2>&1 && touch $I/ultra.$a/.done; }
