@@ -23,7 +23,6 @@ def bin_of(n):
 
 def load_exons(gtf):
     cache = gtf + ".exons.pkl"
-    cache = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "truth", os.path.basename(cache))
     if os.path.exists(cache):
         with open(cache, "rb") as f:
             return pickle.load(f)

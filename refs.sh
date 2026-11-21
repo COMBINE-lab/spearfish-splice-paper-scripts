@@ -23,6 +23,10 @@ tm() { /usr/bin/time -v -o $L/idx.$sp.$1.time "${@:2}"; }
 [ -s $I/sf.gidx ]      || tm sf  $GMAP index $R/genome.fa $I/sf.gidx > $L/idx.$sp.sf.log 2>&1
 [ -s $I/mm2.splice.mmi ] || tm mm2 $MM2 -x splice -t $T -d $I/mm2.splice.mmi $R/genome.fa > $L/idx.$sp.mm2.log 2>&1
 [ -s $I/mm2.hq.mmi ]   || tm mm2hq $MM2 -x splice:hq -t $T -d $I/mm2.hq.mmi $R/genome.fa > $L/idx.$sp.mm2hq.log 2>&1
+if [ $sp = human ]; then  # direct RNA sets are human only
+[ -s $I/mm2.k14.mmi ]  || tm mm2k14 $MM2 -x splice -uf -k14 -t $T -d $I/mm2.k14.mmi $R/genome.fa > $L/idx.$sp.mm2k14.log 2>&1
+[ -s $I/bf.rna.idx ]   || tm bfrna $BF -x rna -t $T -d $I/bf.rna.idx $R/genome.fa > $L/idx.$sp.bfrna.log 2>&1
+fi
 [ -s $I/bf.cdna.idx ]  || tm bf  $BF -x cdna -t $T -d $I/bf.cdna.idx $R/genome.fa > $L/idx.$sp.bf.log 2>&1
 for a in annotation held80; do
   [ -e $I/ultra.$a/.done ] || { mkdir -p $I/ultra.$a; PATH=$ULTRA_ENV/bin:$PATH tm ultra.$a uLTRA index $R/genome.fa $R/$a.gtf $I/ultra.$a/ > $L/idx.$sp.ultra.$a.log 2>&1 && touch $I/ultra.$a/.done; }
