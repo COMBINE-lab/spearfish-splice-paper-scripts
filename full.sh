@@ -4,6 +4,7 @@
 # indexes and tools are shared with the base work directory $BASE by links.
 #   1 references and indexes      2 simulated reads (PBSIM3 and Trans-NanoSim, N reads per set)     3 real read sets
 #   4 mapping and scoring: every tool, without annotation, with it, and with a fifth of the transcripts withheld
+#   4b tail-cut control (tails.sh)
 #   5 quantification (simulated sets; spike-ins)      6 base-level alignments      7 timing     8 tables
 set -u; BASE=${BASE:-/scratch1/rob/splice-bench}; export W=${W:-$BASE/full}; N=${N:-500000}
 mkdir -p $W/sim; for d in ref idx tools; do [ -e $W/$d ] || ln -s $BASE/$d $W/$d; done; [ -e $W/sim/nanosim ] || ln -s $BASE/sim/nanosim $W/sim/nanosim
@@ -35,6 +36,8 @@ for x in $sets; do
   [ -s $W/out/$x.sfb.none.time ] || $S/run.sh sfb $sp $set none
   for ann in full held; do [ -s $W/out/$x.ultra.$ann.time ] || $S/run.sh ultra $sp $set $ann; done
 done > $L/map.out 2>&1
+say "4b tail-cut control"   # one real cDNA set with the poly(A) tails cut, for the gene-against-processed-copy question
+$S/tails.sh mouse cdna_r10 > $L/tails.out 2>&1
 say "5 quantification"
 for sp in human mouse; do for s in $SIM; do [ -s $W/quant/$sp.$s/eval.tsv ] || $S/quant.sh $sp $s > $L/quant.$sp.$s.out 2>&1; done; done
 for s in cdna_uhrr cdna_lb; do [ -s $W/quant/sgnex.$s/eval.tsv ] || $S/quant.sh sgnex $s > $L/quant.sgnex.$s.out 2>&1; done

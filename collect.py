@@ -66,6 +66,8 @@ for t in sorted(glob.glob(os.path.join(W, 'timing', '*.tsv'))):
     for k in sorted(agg, key=lambda k: (k[2], k[1], TOOLS.index(k[0]))):
         v = agg[k]; md.append(f'| {k[0]} | {k[1]} | {k[2]} | {len(v)} | {med([x[0] for x in v]):.1f} | {med([x[1] for x in v]):.1f} | {med([x[2] for x in v]):.1f} |')
     md.append('')
+for t in sorted(glob.glob(os.path.join(W, 'results', 'tails.*.txt'))):
+    md.append(f'### Tail-cut control: {os.path.basename(t)[6:-4]}\n\n```\n' + open(t).read() + '```\n')
 b = os.path.join(W, 'logs', 'baselevel.out')
 if os.path.exists(b): md.append('### Base-level alignments (indel runs by length, affine score, edit rate)\n\n```\n' + open(b).read() + '```\n')
 md.append('### Index builds\n\n| species | index | wall | CPU s | peak GB |\n|---|---|---|---|---|')
