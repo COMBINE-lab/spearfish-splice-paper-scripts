@@ -31,3 +31,15 @@ Experiments (the planned main results):
 8. Base-level alignment against minimap2's.
 
 `ann` is `none`, `full` or `held`. uLTRA needs an annotation, so it has no `none` runs.
+
+## Mouse real read sets (first 200,000 reads of each run)
+
+| name | run | notes |
+|---|---|---|
+| `mouse.cdna_r10` | SRR30838346 | ONT PCR cDNA, R10.4.1; short reads, lower quality |
+| `mouse.cdna_r10q` | SRR34326024 | ONT R10.4.1, SMART-Seq cDNA with UMIs, native barcoding; adapters left on |
+| `mouse.drna004` | SRR36616554 | ONT direct RNA004, unfiltered |
+| `mouse.drna004q` | SRR36616554 | the same run, reads with mean quality >= 10 |
+| `mouse.drna004m` | SRR40349758 | ONT direct RNA004, pass reads as deposited |
+| `mouse.pacbio` | ERR14205080 | PacBio Kinnex, segmented reads before primer removal and refine |
+| `mouse.pacbio_flnc` | ERR17701898 | PacBio Kinnex, full-length non-chimeric reads |

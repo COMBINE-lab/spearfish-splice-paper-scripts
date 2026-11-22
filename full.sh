@@ -23,9 +23,10 @@ done
 say "3 real sets"   # recent chemistries; see README for accessions
 ln -sf $G/recent/drna.fq $W/reads/human.drna.fq; ln -sf $G/recent/uhrr.fq $W/reads/human.cdna_uhrr.fq; ln -sf $G/recent/lb.fq $W/reads/human.cdna_lb.fq
 ln -sf $G/recent/uhrr_all.fq $W/reads/sgnex.cdna_uhrr.fq; ln -sf $G/recent/lb.fq $W/reads/sgnex.cdna_lb.fq
-for f in human.pacbio mouse.cdna_r10 mouse.drna004 mouse.pacbio; do [ -s $BASE/reads/$f.fq ] && ln -sf $BASE/reads/$f.fq $W/reads/$f.fq; done
+MOUSE_REAL="mouse.cdna_r10 mouse.cdna_r10q mouse.drna004 mouse.drna004q mouse.drna004m mouse.pacbio mouse.pacbio_flnc"
+for f in human.pacbio $MOUSE_REAL; do [ -s $BASE/reads/$f.fq ] && ln -sf $BASE/reads/$f.fq $W/reads/$f.fq; done
 SIM="ont95 ont90 hifi ns_cdna ns_drna"
-sets="$(for sp in human mouse; do for s in $SIM; do echo $sp.$s; done; done) human.drna human.cdna_uhrr human.cdna_lb human.pacbio mouse.cdna_r10 mouse.drna004 mouse.pacbio"
+sets="$(for sp in human mouse; do for s in $SIM; do echo $sp.$s; done; done) human.drna human.cdna_uhrr human.cdna_lb human.pacbio $MOUSE_REAL"
 say "4 mapping"
 for x in $sets; do
   sp=${x%%.*}; set=${x#*.}
