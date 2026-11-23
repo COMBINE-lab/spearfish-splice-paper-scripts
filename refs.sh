@@ -27,7 +27,7 @@ fi
 [ -s $R/held80.gtf ] || awk -F'\t' 'NR==FNR{split($4,a,"|"); keep[a[1]]=1; next} /^#/{next} $3=="gene"{print; next} {if(match($9,/transcript_id "[^"]+"/)){id=substr($9,RSTART+15,RLENGTH-16); if(id in keep) print}}' $R/held80.bed $R/annotation.gtf > $R/held80.gtf
 I=$W/idx/$sp; L=$W/logs
 tm() { /usr/bin/time -v -o $L/idx.$sp.$1.time "${@:2}"; }
-[ -s $I/sf.gidx ]      || tm sf  $GMAP index $R/genome.fa $I/sf.gidx > $L/idx.$sp.sf.log 2>&1
+[ -s $I/sf.gidx ]      || tm sf  $SF index --genome $R/genome.fa -o $I/sf.gidx -t $T > $L/idx.$sp.sf.log 2>&1
 [ -s $I/mm2.splice.mmi ] || tm mm2 $MM2 -x splice -t $T -d $I/mm2.splice.mmi $R/genome.fa > $L/idx.$sp.mm2.log 2>&1
 [ -s $I/mm2.hq.mmi ]   || tm mm2hq $MM2 -x splice:hq -t $T -d $I/mm2.hq.mmi $R/genome.fa > $L/idx.$sp.mm2hq.log 2>&1
 [ -s $I/mm2.k14.mmi ]  || tm mm2k14 $MM2 -x splice -uf -k14 -t $T -d $I/mm2.k14.mmi $R/genome.fa > $L/idx.$sp.mm2k14.log 2>&1

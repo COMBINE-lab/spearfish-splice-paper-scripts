@@ -11,8 +11,8 @@ case $set in hifi*|pacbio*) p="-x splice:hq"; ix=$I/mm2.hq.mmi; um="--isoseq";; 
 rec() { awk -v a="$1" '/Elapsed/{n=split($NF,t,":"); w=(n==3)?t[1]*3600+t[2]*60+t[3]:t[1]*60+t[2]} /User time/{u=$NF} /System time/{s=$NF} /Maximum resident/{m=$NF/1e6} END{printf "%s\t%.1f\t%.1f\t%.1f\n", a, w, u+s, m}' $D/t.time >> $out; }
 for t in $threads; do for r in $(seq $rounds); do for ann in none full; do
   j=""; [ $ann = full ] && j=$R/annotation.bed
-  /usr/bin/time -v -o $D/t.time $GMAP map $I/sf.gidx $rd --threads $t ${j:+--junctions $j} > /dev/null 2>&1; rec "sf\t$ann\t$t\t$r"
-  /usr/bin/time -v -o $D/t.time $GMAP map $I/sf.gidx $rd --threads $t --cigar --affine ${j:+--junctions $j} > /dev/null 2>&1; rec "sfb\t$ann\t$t\t$r"
+  /usr/bin/time -v -o $D/t.time $SF map-spliced $I/sf.gidx $rd -t $t --paf - ${j:+-a $j} > /dev/null 2>&1; rec "sf\t$ann\t$t\t$r"
+  /usr/bin/time -v -o $D/t.time $SF map-spliced $I/sf.gidx $rd -t $t --paf - --base-level affine ${j:+-a $j} > /dev/null 2>&1; rec "sfb\t$ann\t$t\t$r"
   /usr/bin/time -v -o $D/t.time $BF $p -c --secondary=no ${j:+--junc-bed $j} -t $t $I/bf.cdna.idx $rd > /dev/null 2>&1; rec "bf\t$ann\t$t\t$r"
   /usr/bin/time -v -o $D/t.time $MM2 $p -c --secondary=no ${j:+--junc-bed $j} -t $t $ix $rd > /dev/null 2>&1; rec "mm2\t$ann\t$t\t$r"
   if [ $ann = full ] && [ $t != 1 ]; then  # (uLTRA writes its output to a directory; it is removed)

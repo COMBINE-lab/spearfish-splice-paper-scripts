@@ -11,7 +11,7 @@ mkdir -p $W/sim; for d in ref idx tools; do [ -e $W/$d ] || ln -s $BASE/$d $W/$d
 source "$(dirname "$0")/config.sh"; L=$W/logs; G=/scratch1/rob/genome-mapping
 say() { echo "[$(date '+%F %T')] $*"; }
 # versions of everything, for the record
-{ echo "date $(date -u +%FT%TZ)"; echo "spearfish $(git -C $(dirname $(dirname $(dirname $GMAP))) rev-parse HEAD) $(git -C $(dirname $(dirname $(dirname $GMAP))) status --porcelain | wc -l) uncommitted files"
+{ echo "date $(date -u +%FT%TZ)"; echo "spearfish $(git -C $(dirname $(dirname $(dirname $SF))) rev-parse HEAD) $(git -C $(dirname $(dirname $(dirname $SF))) status --porcelain | wc -l) uncommitted files"
   echo "scripts $(git -C $S rev-parse HEAD)"; echo "minimap2 $($MM2 --version)"; echo "bonefish $($BF --version 2>&1 | head -1)"
   echo "uLTRA $(PATH=$ULTRA_ENV/bin:$PATH uLTRA --version 2>&1 | tail -1)"; echo "oarfish $($OARFISH --version)"; echo "samtools $($SAMTOOLS --version | head -1)"
   echo "pbsim $($BENV/bin/pbsim --version 2>&1 | head -1)"; echo "threads $T; reads per simulated set $N"; echo "host $(nproc) cores, $(awk '/MemTotal/{printf "%.0f GB", $2/1e6}' /proc/meminfo)"; } > $W/results/versions.txt

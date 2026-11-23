@@ -12,7 +12,7 @@ for tool in $tools; do for ann in none full; do
   o=$Q/$tool.$ann; [ -s $o.quant ] && continue; [ $tool = ultra -a $ann = none ] && continue
   j=""; [ $ann = full ] && j=$R/annotation.bed
   case $tool in
-    sf)  /usr/bin/time -v -o $o.time $GMAP map $I/sf.gidx $rd --threads $T --bam --secondary ${j:+--junctions $j} > $o.bam 2> $o.log ;;
+    sf)  /usr/bin/time -v -o $o.time $SF map-spliced $I/sf.gidx $rd -t $T --bam - --secondary 4 --no-qualities --no-unmapped ${j:+-a $j} > $o.bam 2> $o.log ;;
     mm2) /usr/bin/time -v -o $o.time $MM2 -a $p ${j:+--junc-bed $j} -t $T $ix $rd 2> $o.log | $SAMTOOLS view -b -@8 -o $o.bam - ;;
     bf)  /usr/bin/time -v -o $o.time $BF -a $p ${j:+--junc-bed $j} -t $T $I/bf.cdna.idx $rd 2> $o.log | $SAMTOOLS view -b -@8 -o $o.bam - ;;
     ultra) # the alignments of run.sh when they exist (the same command), else aligned here
