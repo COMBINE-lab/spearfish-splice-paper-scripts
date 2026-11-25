@@ -43,9 +43,14 @@ for sp in human mouse; do for s in $SIM; do [ -s $W/quant/$sp.$s/eval.tsv ] || $
 for s in cdna_uhrr cdna_lb; do [ -s $W/quant/sgnex.$s/eval.tsv ] || $S/quant.sh sgnex $s > $L/quant.sgnex.$s.out 2>&1; done
 say "6 base level"
 for x in $sets; do [ -s $W/out/$x.sfb.none.paf ] && { echo "== $x"; $S/baselevel.sh ${x%%.*} ${x#*.}; }; done > $L/baselevel.out 2>&1
-say "7 timing"   # on the first 100,000 reads of two sets: 1, 8 and 32 threads, three rounds
+say "7 timing"   # the first 100,000 reads of two simulated sets and two real sets: 1, 8 and 32 threads, three rounds;
+                 # then one build of every index
 for x in human.ont95 human.hifi; do
   [ -s $W/reads/$x.t100k.fa ] || awk '/^>/{n++} n>100000{exit} 1' $W/reads/$x.fa > $W/reads/$x.t100k.fa
   [ -s $W/timing/$x.t100k.tsv ] || $S/timing.sh ${x%%.*} ${x#*.}.t100k 3 1 8 32 > $L/timing.$x.out 2>&1
 done
+for x in human.cdna_lb human.pacbio; do
+  [ -s $W/timing/$x.tsv ] || $S/timing.sh ${x%%.*} ${x#*.} 3 1 8 32 > $L/timing.$x.out 2>&1
+done
+[ -s $L/idx.mouse.sf.bytes ] || $S/idxtime.sh human mouse > $L/idxtime.out 2>&1
 say "8 tables"; $S/collect.py $W; say FULLDONE

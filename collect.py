@@ -37,7 +37,7 @@ os.makedirs(os.path.join(W, 'results'), exist_ok=True)
 with open(os.path.join(W, 'results', 'runs.tsv'), 'w') as o:
     o.write('\t'.join(keys) + '\n')
     for r in rows: o.write('\t'.join(str(r.get(k, '')) for k in keys) + '\n')
-TOOLS = ['sf', 'sfb', 'mm2', 'bf', 'ultra']
+TOOLS = ['sf', 'sfb', 'sfbam', 'mm2', 'bf', 'ultra']
 def table(title, sets, cols, fmt='{:.2f}'):
     s = [f'### {title}', '', '| set | tool | ann | ' + ' | '.join(c for c, _ in cols) + ' |', '|---|---|---|' + '---|' * len(cols)]
     for r in sorted(rows, key=lambda r: (r['species'], r['set'], ['none', 'full', 'held'].index(r['ann']), TOOLS.index(r['tool']))):
@@ -70,14 +70,16 @@ for t in sorted(glob.glob(os.path.join(W, 'results', 'tails.*.txt'))):
     md.append(f'### Tail-cut control: {os.path.basename(t)[6:-4]}\n\n```\n' + open(t).read() + '```\n')
 b = os.path.join(W, 'logs', 'baselevel.out')
 if os.path.exists(b): md.append('### Base-level alignments (indel runs by length, affine score, edit rate)\n\n```\n' + open(b).read() + '```\n')
-md.append('### Index builds\n\n| species | index | wall | CPU s | peak GB |\n|---|---|---|---|---|')
+md.append('### Index builds\n\n| species | index | wall | CPU s | peak GB | size GB |\n|---|---|---|---|---|---|')
 for t in sorted(glob.glob(os.path.join(W, 'logs', 'idx.*.time'))):
     txt = open(t).read(); n = os.path.basename(t).split('.')
     g = lambda pat: re.search(pat, txt)
     if g(r'User time'):
         el = g(r'Elapsed .*: ([\d:.]+)').group(1); us = float(g(r'User time \(seconds\): ([\d.]+)').group(1))
         gb = int(g(r'Maximum resident set size \(kbytes\): (\d+)').group(1)) / 1e6
-        md.append(f"| {n[1]} | {'.'.join(n[2:-1])} | {el} | {us:.0f} | {gb:.1f} |")
+        us += float(g(r'System time \(seconds\): ([\d.]+)').group(1))
+        by = t[:-5] + '.bytes'; size = f'{int(open(by).read()) / 1e9:.2f}' if os.path.exists(by) else ''
+        md.append(f"| {n[1]} | {'.'.join(n[2:-1])} | {el} | {us:.0f} | {gb:.1f} | {size} |")
 v = os.path.join(W, 'results', 'versions.txt')
 if os.path.exists(v): md.append('\n### Versions\n\n```\n' + open(v).read() + '```\n')
 open(out_md, 'w').write('\n'.join(md))
