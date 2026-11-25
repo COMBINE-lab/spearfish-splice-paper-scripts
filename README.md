@@ -16,6 +16,9 @@ Nothing here holds results.
 | `quick.sh` | the first quick pass: every tool on every set, about 200k reads each |
 | `quant.sh <species> <set>` | quantification downstream of each mapper, against simulated truth |
 | `baselevel.sh <species> <set>` | base-level alignments compared with minimap2's |
+| `fetch_fly.sh`, `fly.sh` | the third species (*Drosophila melanogaster*, BDGP6.54): reference, simulation, every tool |
+| `ablate.sh` | this work with one part of the method switched off at a time |
+| `idxtime.sh <species>...` | build time, peak memory and size of each tool's index |
 | `collect.py <W>` | all runs into `results/runs.tsv` and a Markdown summary |
 | `eval/`, `sim/` | scoring and simulation helpers |
 

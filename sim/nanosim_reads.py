@@ -21,7 +21,9 @@ full = {}  # unversioned ID -> (versioned ID, length)
 with open(fai) as f:
     for line in f:
         name, size = line.split("\t")[:2]
-        assert "_" not in name and name.split(".")[0] not in full, name
+        if "_" in name:  # cannot be told from the fields NanoSim appends; a read of one fails below
+            continue
+        assert name.split(".")[0] not in full, name
         full[name.split(".")[0]] = (name, int(size))
 n = 0
 with open(src) as f, open(out_fa, "w") as fo, open(out_tsv, "w") as ft, open(out_flanks, "w") as fl:

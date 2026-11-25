@@ -1,7 +1,8 @@
 #!/bin/bash
-# refs.sh <human|mouse|sgnex>: reference files in one layout, and every tool's index.
+# refs.sh <human|mouse|fly|sgnex>: reference files in one layout, and every tool's index.
 #   human: GRCh38 + GENCODE v50 (files already on this machine are linked);
 #   mouse: GRCm39 primary assembly + GENCODE vM39 (downloaded by fetch_mouse.sh);
+#   fly: BDGP6.54 + Ensembl release 115 annotation (downloaded by fetch_fly.sh);
 #   sgnex: GRCh38 with spike-in sequences (SIRV-Set 4, ERCC, sequins), for the spike-in quantification.
 set -u; source "$(dirname "$0")/config.sh"; sp=$1; R=$W/ref/$sp; mkdir -p $R $W/idx/$sp
 G=/scratch1/rob/genome-mapping
@@ -15,6 +16,11 @@ elif [ $sp = sgnex ]; then
   ln -sf $G/ref/sgnex.fa $R/genome.fa; ln -sf $G/ref/sgnex.fa.fai $R/genome.fa.fai
   ln -sf $X/hg38_sequins_SIRV_ERCCs_longSIRVs_v5_reformatted.gtf $R/annotation.gtf
   ln -sf $X/spikein_truth.tsv $R/spikein_truth.tsv
+elif [ $sp = fly ]; then
+  # BDGP6.54 from Ensembl (fetch_fly.sh); the transcript sequences are cut from the genome by the annotation
+  [ -s $R/genome.fa ] || zcat $R/Drosophila_melanogaster.BDGP6.54.dna.toplevel.fa.gz | sed 's/ .*//' > $R/genome.fa
+  [ -s $R/annotation.gtf ] || zcat $R/Drosophila_melanogaster.BDGP6.54.115.gtf.gz > $R/annotation.gtf
+  [ -s $R/transcripts.fa ] || $PY $S/sim/gtf2fasta.py $R/genome.fa $R/annotation.gtf > $R/transcripts.fa
 else
   [ -s $R/genome.fa ] || zcat $R/GRCm39.primary_assembly.genome.fa.gz | sed 's/ .*//' > $R/genome.fa
   [ -s $R/annotation.gtf ] || zcat $R/gencode.vM39.primary_assembly.annotation.gtf.gz > $R/annotation.gtf
