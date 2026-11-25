@@ -2,10 +2,13 @@
 # ablate.sh [sets]: this work with one part of the method switched off at a time (SPEARFISH_ABLATE), on simulated
 # human reads, without and with the annotation. Parts: l2 (positional level-2 table), sites (exons sought between
 # splice sites), scan (short words and the approximate scan), ends (junctions past the outermost anchor), copy (the
-# rule for a gene against its processed copy), pairs (seed pairs for noisy reads). "all" is the mapper as it is.
+# rule for a gene against its processed copy), pairs (seed pairs for noisy reads), repeats (the higher seed cap and
+# the locus weight by distinct seeds for reads from repeats; also run on fly, where those rules came from). "all" is
+# the mapper as it is.
 # Output: $W/ablate/<sp>.<set>.<part>.<ann>.{paf,time,eval.tsv} and $W/ablate/summary.tsv.
-set -u; source "$(dirname "$0")/config.sh"; A=$W/ablate; mkdir -p $A; sp=human; sets=${@:-ont95 ont90 hifi ns_cdna ns_drna}
-for set in $sets; do for part in all l2 sites scan ends copy pairs; do for ann in none full; do
+set -u; source "$(dirname "$0")/config.sh"; A=$W/ablate; mkdir -p $A; sets=${@:-ont95 ont90 hifi ns_cdna ns_drna}
+for sp in human fly; do parts="all l2 sites scan ends copy pairs repeats"; [ $sp = fly ] && parts="all repeats"
+for set in $sets; do for part in $parts; do for ann in none full; do
   o=$A/$sp.$set.$part.$ann; [ -s $o.eval.tsv ] && continue
   rd=$W/reads/$sp.$set.fa; opt=""; [[ $set == *drna* ]] && opt="--preset drna"
   [ $ann = full ] && opt="$opt -a $W/ref/$sp/annotation.bed"
@@ -13,7 +16,7 @@ for set in $sets; do for part in all l2 sites scan ends copy pairs; do for ann i
   SPEARFISH_ABLATE=$abl /usr/bin/time -v -o $o.time $SF map-spliced $W/idx/$sp/sf.gidx $rd -t $T $opt --paf - > $o.paf 2> $o.log
   $PY $S/eval/eval_splice.py eval $W/truth/$sp.$set.gtruth.tsv $o.paf --label $part.$ann --tsv $o.eval.tsv > /dev/null
   rm -f $o.paf
-done; done; done
+done; done; done; done
 # The rule for a gene against its processed copy has no effect on simulated reads, which have no poly(A) tails. Its
 # effect is measured on real cDNA reads, as sequenced and with the tails cut (tails.sh): spliced reads with the rule
 # and without it.
