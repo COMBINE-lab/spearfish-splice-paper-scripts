@@ -22,16 +22,54 @@ Nothing here holds results.
 | `collect.py <W>` | all runs into `results/runs.tsv` and a Markdown summary |
 | `eval/`, `sim/` | scoring and simulation helpers |
 
-Experiments (the planned main results):
+## From a work directory to the paper's tables
 
-1. Accuracy on simulated reads by error profile and species: read placement, exact intron chains, junction precision and recall.
-2. Exon recovery by exon length (internal exons and read-end blocks).
-3. Known and novel junctions: each tool without annotation, with it, and with a fifth of the transcripts withheld.
-4. Real reads of recent chemistries: junctions against the annotation.
-5. Spike-ins: junction exactness and isoform quantification (not in the quick pass yet).
-6. Quantification downstream of each mapper through one projection.
-7. Speed and memory, with block-level and base-level output apart.
-8. Base-level alignment against minimap2's.
+Set `W` to a work directory with room for the references, reads and outputs, and set the tool
+paths in `config.sh`. Not everything is fetched yet: the human reference, the spike-in genome,
+the NanoSim models and the real read sets are linked from local paths in `refs.sh`, `full.sh`
+and `config.sh`, and those paths have to be replaced by downloads from the accessions before
+the repository is released. Every script skips what is already done, so each can be run again after an
+interruption. Timing steps should run on an otherwise idle machine.
+
+```sh
+./fetch_mouse.sh && ./fetch_fly.sh   # references that are not downloaded by refs.sh
+./full.sh                            # human and mouse: steps 1 to 8 below
+./fly.sh                             # the third species
+./ablate.sh                          # one part of the method off at a time
+./collect.py $W                      # results/runs.tsv and results/summary.md
+```
+
+A snapshot for the paper is `$W/results/{runs.tsv,summary.md,versions.txt,tails.*.txt}`,
+`$W/timing/` and `$W/ablate/summary.tsv` (as `ablation.tsv`), copied to `results/<spearfish
+commit>/` in the paper's repository. There `make tables` writes every table from the snapshot
+and `make figures` draws Figure 3 from it.
+
+## One command per table and figure
+
+Each command below produces the runs behind one table or figure; `collect.py $W` then puts them
+in the snapshot. `<sp>` is `human`, `mouse` or `fly`, `<set>` one of `ont95 ont90 hifi ns_cdna
+ns_drna` or a real read set, `<tool>` one of `sf mm2 bf ultra`, and `<ann>` one of `none full
+held`. Table and figure names are the labels in the paper's source.
+
+| Paper | Command (after `refs.sh <sp>` and the simulation of the set) |
+|---|---|
+| Fig. 3a; `tab:sim`, `tab:simmouse`, `tab:simfly` (exact intron chains) | `run.sh <tool> <sp> <set> <ann>` for every tool, simulated set and annotation |
+| `tab:locus`, `tab:jprec`, `tab:jrec` and the fly tables of the same measures | the same runs; other columns of `runs.tsv` |
+| Fig. 3b; `tab:exon` (exons by length) | the same runs for `human ont95` |
+| `tab:novel`, `tab:novelmouse` (junctions outside the annotation) | the same runs with `<ann>` = `held` |
+| `tab:real`, `tab:realcounts` (real reads) | `run.sh <tool> <sp> <real set> none` and `... full` |
+| Genes and processed copies (numbers in the text) | `tails.sh mouse cdna_r10` |
+| `tab:quant`, `tab:quantmouse`, `tab:quantfly`, `tab:spearman`, `tab:spearmanmouse` | `quant.sh <sp> <set>` for every simulated set |
+| `tab:spike` (spike-ins) | `quant.sh sgnex cdna_uhrr` and `quant.sh sgnex cdna_lb` |
+| `tab:ablation`, `tab:ablationexons`, `tab:ablationfly`, `tab:ablationcopy` | `ablate.sh` |
+| Fig. 3c; `tab:time`, `tab:output` (time and memory) | `timing.sh human ont95.t100k 3 1 8 32`, and the same for `hifi.t100k`, `cdna_lb`, `pacbio` |
+| `tab:index` (index construction) | `idxtime.sh human mouse` |
+| `tab:base` (base-level alignments) | `run.sh sfb <sp> <set> none`, then `baselevel.sh <sp> <set>` |
+
+The simulated sets come from `simulate.sh <sp> 500000 ont95 ont90 hifi` and
+`simulate_nanosim.sh sim <sp> 500000`. The `.t100k` sets are the first 100,000 reads of a
+simulated set (`full.sh`, step 7). Figures 1 and 2 are diagrams and are drawn by scripts in the
+paper's repository.
 
 `ann` is `none`, `full` or `held`. uLTRA needs an annotation, so it has no `none` runs.
 
