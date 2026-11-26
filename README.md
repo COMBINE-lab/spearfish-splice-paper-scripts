@@ -18,6 +18,8 @@ Nothing here holds results.
 | `baselevel.sh <species> <set>` | base-level alignments compared with minimap2's |
 | `fetch_fly.sh`, `fly.sh` | the third species (*Drosophila melanogaster*, BDGP6.54): reference, simulation, every tool |
 | `ablate.sh` | this work with one part of the method switched off at a time |
+| `discover.sh <species> <set>` | transcript discovery by IsoQuant from each mapper's alignments, scored by exact intron chain |
+| `sim/addtails.py` | adds a poly(A) tail to every read of a simulated set |
 | `idxtime.sh <species>...` | build time, peak memory and size of each tool's index |
 | `collect.py <W>` | all runs into `results/runs.tsv` and a Markdown summary |
 | `eval/`, `sim/` | scoring and simulation helpers |
@@ -64,6 +66,9 @@ held`. Table and figure names are the labels in the paper's source.
 | `tab:ablation`, `tab:ablationexons`, `tab:ablationfly`, `tab:ablationcopy` | `ablate.sh` |
 | Fig. 3c; `tab:time`, `tab:output` (time and memory) | `timing.sh human ont95.t100k 3 1 8 32`, and the same for `hifi.t100k`, `cdna_lb`, `pacbio` |
 | `tab:index` (index construction) | `idxtime.sh human mouse` |
+| `tab:discovery` (transcript discovery, IsoQuant) | `discover.sh human hifi` and `discover.sh human ns_cdna` |
+| `tab:discoveryspike` (discovery on spike-ins) | `discover.sh sgnex cdna_uhrr` and `discover.sh sgnex cdna_lb` |
+| `tab:tailed` (reads with poly(A) tails added) | `sim/addtails.py` for `hifi`, `ont95`, `ns_cdna` (sets `*_pa`), then `run.sh <tool> human <set>_pa none` and `... full` |
 | `tab:base` (base-level alignments) | `run.sh sfb <sp> <set> none`, then `baselevel.sh <sp> <set>` |
 
 The simulated sets come from `simulate.sh <sp> 500000 ont95 ont90 hifi` and
