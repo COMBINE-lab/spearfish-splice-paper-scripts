@@ -12,10 +12,10 @@ set -u; source "$(dirname "$0")/config.sh"; A=$W/ablate; mkdir -p $A; sets=${@:-
 I=$W/ref/human/introns.bed
 [ -s $I ] || awk -F'\t' -v OFS='\t' '$10>1{split($11,l,",");split($12,o,",");for(i=1;i<$10;i++)print $1,$2+o[i]+l[i],$2+o[i+1],".",0,$6}' \
   $W/ref/human/annotation.bed | sort -u -k1,1 -k2,2n -k3,3n -k6,6 > $I
-for sp in human fly; do parts="all l2 sites scan ends copy pairs repeats exons"; [ $sp = fly ] && parts="all repeats"
+for sp in human fly; do parts="all l2 sites scan ends copy pairs repeats exons knownpairs"; [ $sp = fly ] && parts="all repeats"
 for set in $sets; do for part in $parts; do for ann in none full; do
   o=$A/$sp.$set.$part.$ann; [ -s $o.eval.tsv ] && continue
-  [ $part = exons ] && [ $ann = none ] && continue
+  { [ $part = exons ] || [ $part = knownpairs ]; } && [ $ann = none ] && continue
   rd=$W/reads/$sp.$set.fa; opt=""; [[ $set == *drna* ]] && opt="--preset drna"
   [ $ann = full ] && opt="$opt -a $W/ref/$sp/annotation.bed"
   abl=$part; [ $part = all ] && abl=""
