@@ -17,7 +17,7 @@ Nothing here holds results.
 | `quant.sh <species> <set>` | quantification downstream of each mapper, against simulated truth |
 | `baselevel.sh <species> <set>` | base-level alignments compared with minimap2's |
 | `fetch_fly.sh`, `fly.sh` | the third species (*Drosophila melanogaster*, BDGP6.54): reference, simulation, every tool |
-| `ablate.sh` | this work with one part of the method switched off at a time |
+| `ablate.sh` | this work with one part of the method switched off at a time; also the annotation given as its introns alone (`ref/human/introns.bed`, made by the script) |
 | `discover.sh <species> <set>` | transcript discovery by IsoQuant from each mapper's alignments, scored by exact intron chain |
 | `sim/addtails.py` | adds a poly(A) tail to every read of a simulated set |
 | `idxtime.sh <species>...` | build time, peak memory and size of each tool's index |
