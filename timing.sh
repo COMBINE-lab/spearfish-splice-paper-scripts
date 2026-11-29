@@ -1,7 +1,7 @@
 #!/bin/bash
 # timing.sh <species> <set> [rounds] [threads...]: repeated, interleaved timing of the mapping step alone (output
 # discarded), each tool in turn within a round so that drift of the machine falls on all alike. Without annotation
-# and with it (uLTRA: with only). sf = exon blocks as PAF, sfb = base-level alignment as PAF, sfbam = exon blocks written
+# and with it (uLTRA: with only). sf = exon blocks as PAF, sfs = the same with --sensitive, sfb = base-level alignment as PAF, sfbam = exon blocks written
 # to a BAM file (the one row that includes writing output). ONLY="sf sfb" times those tools alone. Run on an otherwise idle machine. Output: $W/timing/<sp>.<set>.tsv
 # (tool, annotation, threads, round, wall s, CPU s, peak GB).
 set -u; source "$(dirname "$0")/config.sh"; sp=$1; set=$2; rounds=${3:-3}; shift 3 2>/dev/null; threads=${@:-1 8 32}
@@ -14,6 +14,7 @@ rec() { awk -v a="$1" '/Elapsed/{n=split($NF,t,":"); w=(n==3)?t[1]*3600+t[2]*60+
 for t in $threads; do for r in $(seq $rounds); do for ann in none full; do
   j=""; [ $ann = full ] && j=$R/annotation.bed
   want sf && { /usr/bin/time -v -o $D/t.time $SF map-spliced $I/sf.gidx $rd -t $t --paf - ${j:+-a $j} > /dev/null 2>&1; rec "sf\t$ann\t$t\t$r"; }
+  want sfs && { /usr/bin/time -v -o $D/t.time $SF map-spliced $I/sf.gidx $rd -t $t --sensitive --paf - ${j:+-a $j} > /dev/null 2>&1; rec "sfs\t$ann\t$t\t$r"; }
   want sfb && { /usr/bin/time -v -o $D/t.time $SF map-spliced $I/sf.gidx $rd -t $t --paf - --base-level affine ${j:+-a $j} > /dev/null 2>&1; rec "sfb\t$ann\t$t\t$r"; }
   want sfbam && { /usr/bin/time -v -o $D/t.time $SF map-spliced $I/sf.gidx $rd -t $t --bam $D/t.bam ${j:+-a $j} > /dev/null 2>&1; rec "sfbam\t$ann\t$t\t$r"; rm -f $D/t.bam; }
   want bf && { /usr/bin/time -v -o $D/t.time $BF $p -c --secondary=no ${j:+--junc-bed $j} -t $t $I/bf.cdna.idx $rd > /dev/null 2>&1; rec "bf\t$ann\t$t\t$r"; }
