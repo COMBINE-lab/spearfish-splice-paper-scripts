@@ -37,7 +37,7 @@ os.makedirs(os.path.join(W, 'results'), exist_ok=True)
 with open(os.path.join(W, 'results', 'runs.tsv'), 'w') as o:
     o.write('\t'.join(keys) + '\n')
     for r in rows: o.write('\t'.join(str(r.get(k, '')) for k in keys) + '\n')
-TOOLS = ['sf', 'sfb', 'sfbam', 'mm2', 'bf', 'ultra']
+TOOLS = ['sf', 'sfs', 'sfb', 'sfbam', 'mm2', 'bf', 'ultra']
 def table(title, sets, cols, fmt='{:.2f}'):
     s = [f'### {title}', '', '| set | tool | ann | ' + ' | '.join(c for c, _ in cols) + ' |', '|---|---|---|' + '---|' * len(cols)]
     for r in sorted(rows, key=lambda r: (r['species'], r['set'], ['none', 'full', 'held'].index(r['ann']), TOOLS.index(r['tool']))):
