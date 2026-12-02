@@ -9,21 +9,24 @@
 # limit for building a candidate when the best chain has few anchors), merge (the hits of the two seeding passes
 # ranked together when the passes differ on the place), knownpairs (with the annotation only: the second look at a
 # junction of two annotated sites that no annotated intron joins; also run with a fifth of the transcripts withheld,
-# where novel.py scores the junctions absent from the reduced annotation). "all" is the mapper as it is.
+# where novel.py scores the junctions absent from the reduced annotation), knownflank (with the annotation only:
+# --known-site-flank-cost 0, so that a known site with a known neighbour costs nothing on a noisy read). "all" is the
+# mapper as it is.
 # Output: $W/ablate/<sp>.<set>.<part>.<ann>.{paf,time,eval.tsv} and $W/ablate/summary.tsv.
 set -u; source "$(dirname "$0")/config.sh"; A=$W/ablate; mkdir -p $A; sets=${@:-ont95 ont90 hifi ns_cdna ns_drna}
 # The introns of the annotation, each once: sequence, start, end, ".", 0, strand.
 I=$W/ref/human/introns.bed
 [ -s $I ] || awk -F'\t' -v OFS='\t' '$10>1{split($11,l,",");split($12,o,",");for(i=1;i<$10;i++)print $1,$2+o[i]+l[i],$2+o[i+1],".",0,$6}' \
   $W/ref/human/annotation.bed | sort -u -k1,1 -k2,2n -k3,3n -k6,6 > $I
-for sp in human fly; do parts="all l2 sites scan ends copy pairs repeats second cut merge exons knownpairs"; [ $sp = fly ] && parts="all repeats second cut merge"
+for sp in human fly; do parts="all l2 sites scan ends copy pairs repeats second cut merge exons knownpairs knownflank"; [ $sp = fly ] && parts="all repeats second cut merge"
 for set in $sets; do for part in $parts; do for ann in none full; do
   o=$A/$sp.$set.$part.$ann; [ -s $o.eval.tsv ] && continue
-  { [ $part = exons ] || [ $part = knownpairs ]; } && [ $ann = none ] && continue
+  { [ $part = exons ] || [ $part = knownpairs ] || [ $part = knownflank ]; } && [ $ann = none ] && continue
   rd=$W/reads/$sp.$set.fa; opt=""; [[ $set == *drna* ]] && opt="--preset drna"
   [ $ann = full ] && opt="$opt -a $W/ref/$sp/annotation.bed"
   abl=$part; [ $part = all ] && abl=""
   [ $part = exons ] && { abl=""; opt=${opt/annotation.bed/introns.bed}; }
+  [ $part = knownflank ] && { abl=""; opt="$opt --known-site-flank-cost 0"; }
   SPEARFISH_ABLATE=$abl /usr/bin/time -v -o $o.time $SF map-spliced $W/idx/$sp/sf.gidx $rd -t $T $opt --paf - > $o.paf 2> $o.log
   $PY $S/eval/eval_splice.py eval $W/truth/$sp.$set.gtruth.tsv $o.paf --label $part.$ann --tsv $o.eval.tsv > /dev/null
   rm -f $o.paf
