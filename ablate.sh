@@ -22,7 +22,7 @@ for sp in human fly; do parts="all l2 sites scan ends copy pairs repeats second 
 for set in $sets; do for part in $parts; do for ann in none full; do
   o=$A/$sp.$set.$part.$ann; [ -s $o.eval.tsv ] && continue
   { [ $part = exons ] || [ $part = knownpairs ] || [ $part = knownflank ]; } && [ $ann = none ] && continue
-  rd=$W/reads/$sp.$set.fa; opt=""; [[ $set == *drna* ]] && opt="--preset drna"
+  rd=$W/reads/$sp.$set.fa; opt=""; [[ $set == *drna* ]] && opt="--preset ont-drna"
   [ $ann = full ] && opt="$opt -a $W/ref/$sp/annotation.bed"
   abl=$part; [ $part = all ] && abl=""
   [ $part = exons ] && { abl=""; opt=${opt/annotation.bed/introns.bed}; }
@@ -34,7 +34,7 @@ done; done; done; done
 # A fifth of the transcripts withheld from the annotation: junctions absent from it, with and without the second look.
 for set in $sets; do for part in all knownpairs; do
   o=$A/human.$set.$part.held; [ -s $o.novel.txt ] && continue
-  opt=""; [[ $set == *drna* ]] && opt="--preset drna"; abl=$part; [ $part = all ] && abl=""
+  opt=""; [[ $set == *drna* ]] && opt="--preset ont-drna"; abl=$part; [ $part = all ] && abl=""
   SPEARFISH_ABLATE=$abl $SF map-spliced $W/idx/human/sf.gidx $W/reads/human.$set.fa -t $T $opt -a $W/ref/human/held80.bed --paf - > $o.paf 2> $o.log
   $PY $S/eval/novel.py $W/truth/human.$set.gtruth.tsv $W/ref/human/held80.bed $o.paf > $o.novel.txt; rm -f $o.paf
 done; done

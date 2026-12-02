@@ -20,7 +20,7 @@ case $set in hifi*|pacbio*) tech=hq; dt=pacbio_ccs;; *drna*) tech=drna; dt=nanop
 for tool in $tools; do o=$D/$sp.$set.$tool
   if [ ! -s $o.bam.bai ]; then
     case $tool in
-      sf) opt=""; [ $tech = drna ] && opt="--preset drna"
+      sf) opt=""; [ $tech = drna ] && opt="--preset ont-drna"
         $SF map-spliced $I/sf.gidx $rd -t $T $opt -a $bed --base-level affine --no-unmapped --bam $o.u.bam 2> $o.map.log ;;
       mm2) case $tech in ont) p="-x splice"; ix=$I/mm2.splice.mmi;; hq) p="-x splice:hq"; ix=$I/mm2.hq.mmi;; drna) p="-x splice -uf -k14"; ix=$I/mm2.k14.mmi;; esac
         $MM2 $p -a --secondary=no --junc-bed $bed -t $T $ix $rd 2> $o.map.log | $SAMTOOLS view -b -F 4 -o $o.u.bam - ;;

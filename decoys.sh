@@ -52,7 +52,7 @@ map)
   shift; for s in ${@:-un_cdna un_drna rev_cdna rev_drna rev_pacbio rand fly}; do rd=$W/reads/human.$s.fa
     case $s in *pacbio*) tech=hq;; *drna*) tech=drna;; *) tech=ont;; esac
     for ann in none full; do bed=""; [ $ann = full ] && bed=$R/annotation.bed; o=$D/$s
-      opt=""; [ $tech = drna ] && opt="--preset drna"
+      opt=""; [ $tech = drna ] && opt="--preset ont-drna"
       [ -e $o.sf.$ann.paf.done ] || { $SF map-spliced $I/sf.gidx $rd -t $T $opt ${bed:+-a $bed} --paf - > $o.sf.$ann.paf 2> $o.sf.$ann.log && touch $o.sf.$ann.paf.done; }
       case $tech in ont) p="-x splice"; ix=$I/mm2.splice.mmi; bp="-x splice"; bx=$I/bf.cdna.idx;; hq) p="-x splice:hq"; ix=$I/mm2.hq.mmi; bp="-x splice:hq"; bx=$I/bf.cdna.idx;;
                     drna) p="-x splice -uf -k14"; ix=$I/mm2.k14.mmi; bp="-x rna"; bx=$I/bf.rna.idx;; esac

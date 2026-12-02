@@ -14,7 +14,7 @@ tm="/usr/bin/time -v -o $o.time"
 if [ -n "${EVAL_ONLY:-}" ]; then out=$o.paf; [ $tool = ultra ] && out=$o.sam; else
 case $tool in
   sf|sfb)
-    opt=""; [ $tech = drna ] && opt="--preset drna"; [ -n "$bed" ] && opt="$opt -a $bed"; [ $tool = sfb ] && opt="$opt --base-level affine"
+    opt=""; [ $tech = drna ] && opt="--preset ont-drna"; [ -n "$bed" ] && opt="$opt -a $bed"; [ $tool = sfb ] && opt="$opt --base-level affine"
     $tm $SF map-spliced $I/sf.gidx $rd -t $T $opt --paf - > $o.paf 2> $o.log; out=$o.paf ;;
   mm2)
     case $tech in ont) p="-x splice"; ix=$I/mm2.splice.mmi;; hq) p="-x splice:hq"; ix=$I/mm2.hq.mmi;; drna) p="-x splice -uf -k14"; ix=$I/mm2.k14.mmi;; esac
