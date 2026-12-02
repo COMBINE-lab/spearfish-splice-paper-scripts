@@ -32,4 +32,6 @@ else
   [ -s $truth ] || { echo -e "transcript\tlength\treads\tweight"; grep '>' $rd | cut -d'|' -f2,5 | tr '|' '\t' | sort | uniq -c | awk '{print $2"\t"$3"\t"$1"\t0"}'; } > $truth
   awk 'NR==FNR{g[$1]=1;next} FNR==1||($1 in g)' $(ls $Q/*.quant | head -1) $truth > $Q/truth.tsv
   $PY -I $S/sim/eval_quant.py $Q/truth.tsv "${args[@]}" | tee $Q/eval.tsv
+  # the same against every annotated transcript, with those no read was simulated from at zero
+  $PY -I $S/sim/eval_quant_full.py $(ls $Q/*.quant | head -1) $truth "${args[@]}" > $Q/eval_full.tsv
 fi

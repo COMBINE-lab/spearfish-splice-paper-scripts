@@ -57,6 +57,10 @@ for e in sorted(glob.glob(os.path.join(W, 'quant', '*', 'eval.tsv'))):
     ls = [l.rstrip('\n').split('\t') for l in open(e) if l.strip()]
     ls = [l for l in ls if len(l) > 2 and l[1] != 'expressed']
     if ls: md.append('| ' + ' | '.join(ls[0]) + ' |\n|' + '---|' * len(ls[0]) + '\n' + '\n'.join('| ' + ' | '.join(l) + ' |' for l in ls[1:]) + '\n')
+for e in sorted(glob.glob(os.path.join(W, 'quant', '*', 'eval_full.tsv'))):
+    md.append(f'### Quantification, all transcripts: {os.path.basename(os.path.dirname(e))}\n')
+    ls = [l.rstrip('\n').split('\t') for l in open(e) if l.strip()]
+    if ls: md.append('| ' + ' | '.join(ls[0]) + ' |\n|' + '---|' * len(ls[0]) + '\n' + '\n'.join('| ' + ' | '.join(l) + ' |' for l in ls[1:]) + '\n')
 for t in sorted(glob.glob(os.path.join(W, 'timing', '*.tsv'))):
     agg = collections.defaultdict(list)
     for l in list(open(t))[1:]:
